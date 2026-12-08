@@ -51,6 +51,7 @@ BULK_IGNORABLE = (
     "lldpEnabled",
     "dscpTrustEnabled",
     "voiceVlanId",
+    "lldpQosList",
     "flexibleAuthenticationEnabled",
     "authenticationType",
     "changeAuthOrder",
