@@ -181,6 +181,53 @@ def test_bulk_update_port_name_and_enabled_skip_read(
     assert len(body["ignoreList"]) == len(BULK_IGNORABLE) - 1
 
 
+def test_bulk_update_lldp_qos_list(
+    respx_mock: respx.MockRouter, sz: SmartZoneClient
+) -> None:
+    route = respx_mock.post(BULK).mock(return_value=httpx.Response(204))
+    policy = [
+        {
+            "applicationType": "VOICE",
+            "qosVlanType": "TAGGED",
+            "vlanId": 108,
+            "priority": 5,
+            "dscp": 46,
+        }
+    ]
+
+    sz.switchm.port_settings.bulk_update(
+        MAC,
+        GROUP,
+        ["1/1/5"],
+        {
+            "portEnabled": True,
+            "isStormControlUnitKbps": True,
+            "voiceVlanId": 108,
+            "lldpQosList": policy,
+        },
+    )
+
+    body = sent_json(route)
+    assert body["lldpQosList"] == policy
+    assert body["voiceVlanId"] == 108
+    assert "lldpQosList" not in body["ignoreList"]
+
+
+def test_bulk_update_ignores_lldp_qos_list_it_does_not_set(
+    respx_mock: respx.MockRouter, sz: SmartZoneClient
+) -> None:
+    route = respx_mock.post(BULK).mock(return_value=httpx.Response(204))
+
+    sz.switchm.port_settings.bulk_update(
+        MAC,
+        GROUP,
+        ["1/1/5"],
+        {"portName": "ap-5", "portEnabled": True, "isStormControlUnitKbps": True},
+    )
+
+    assert "lldpQosList" in sent_json(route)["ignoreList"]
+
+
 def test_bulk_update_ports_disagree(
     respx_mock: respx.MockRouter, sz: SmartZoneClient
 ) -> None:
